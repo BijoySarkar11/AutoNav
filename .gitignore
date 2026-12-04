@@ -1,0 +1,17 @@
+# ROS 2 / colcon build artifacts
+build/
+install/
+log/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Compiled / temporary files
+*.o
+*.so
+*.a
+*.swp
+*~
+.DS_Store

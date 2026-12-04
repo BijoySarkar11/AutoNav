@@ -1,0 +1,148 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+<xacro:property name="robot_scale" value="2.5" />
+<xacro:property name="robot_width_scale" value="2.95" />
+<xacro:property name="total_width" value="${0.19940 * robot_width_scale}" />
+<xacro:property name="wheel_width" value="${0.0304 * robot_scale}" />
+<xacro:property name="wheel_radius" value="${0.0325 * robot_scale}" />
+<xacro:property name="total_height" value="${0.26225 * robot_scale}" />
+<xacro:property name="base_length" value="${0.300 * robot_scale}" />
+<xacro:property name="centered_length" value="${0.238 * robot_scale}" />
+<xacro:property name="base_x_offset" value="${(centered_length - base_length) / 2}" />
+<xacro:property name="base_size_x" value="${base_length}" />
+<xacro:property name="base_size_y" value="${total_width - (2 * wheel_width)}" />
+<xacro:property name="base_size_z" value="${total_height - (2 * wheel_radius)}" />
+<xacro:property name="base_mass" value="12.0" />
+
+<xacro:macro name="autonav_base" params="prefix">
+  <link name="${prefix}base_footprint"/>
+  <link name="${prefix}base_link">
+    <!-- Real Yahboom X3 CAD lower chassis, motor brackets & standoffs (deep carbon obsidian) -->
+    <visual>
+        <geometry>
+            <mesh filename="file://$(find autonav_description)/meshes/autonav_rover/visual/base_link_lower.STL" scale="${robot_scale} ${robot_width_scale} ${robot_scale}"/>
+        </geometry>
+        <material name="silver">
+          <color rgba="0.65 0.68 0.73 1"/>
+        </material>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+    </visual>
+    <collision>
+        <geometry>
+            <box size="${base_size_x} ${base_size_y} ${base_size_z}"/>
+        </geometry>
+        <origin xyz="${base_x_offset} 0 ${base_size_z/2 + wheel_radius/4}" rpy="0 0 0"/>
+    </collision>
+    <inertial>
+        <origin xyz="${base_x_offset} 0 ${base_size_z/2 + wheel_radius/4}" rpy="0 0 0"/>
+        <mass value="${base_mass}"/>
+        <inertia
+            ixx="${(1/12) * base_mass * ((base_size_y * base_size_y) + (base_size_z * base_size_z))}" ixy="0.0" ixz="0.0"
+            iyy="${(1/12) * base_mass * ((base_size_x * base_size_x) + (base_size_z * base_size_z))}" iyz="0.0"
+            izz="${(1/12) * base_mass * ((base_size_x * base_size_x) + (base_size_y * base_size_y))}"/>
+    </inertial>
+  </link>
+  <gazebo reference="${prefix}base_link">
+    <visual>
+        <material>
+            <ambient>0.42 0.45 0.49 1</ambient>
+            <diffuse>0.64 0.67 0.72 1</diffuse>
+            <specular>0.85 0.88 0.92 1</specular>
+        </material>
+    </visual>
+  </gazebo>
+
+  <!-- Real Yahboom X3 CAD sculpted top deck plate (deep midnight sapphire blue) -->
+  <link name="${prefix}chassis_upper_deck_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file://$(find autonav_description)/meshes/autonav_rover/visual/base_link_upper.STL" scale="${robot_scale} ${robot_width_scale} ${robot_scale}"/>
+      </geometry>
+      <material name="midnight_sapphire">
+        <color rgba="0.02 0.07 0.28 1"/>
+      </material>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.001"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </link>
+  <joint name="${prefix}chassis_upper_deck_joint" type="fixed">
+    <parent link="${prefix}base_link"/>
+    <child link="${prefix}chassis_upper_deck_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <gazebo reference="${prefix}chassis_upper_deck_link">
+    <visual>
+      <material>
+        <ambient>0.01 0.04 0.15 1</ambient>
+        <diffuse>0.02 0.08 0.30 1</diffuse>
+        <specular>0.55 0.70 0.95 1</specular>
+      </material>
+    </visual>
+  </gazebo>
+
+  <!-- Tucked-in wide inner electronics/battery core + solid front camera mount -->
+  <link name="${prefix}chassis_inner_core_link">
+    <!-- Wide upper/mid inner core (x=-0.24..+0.15, y=+-0.155, z=0.022..0.167, clears wheels z<=0.000) -->
+    <visual>
+      <origin xyz="-0.045 0 0.094" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.39 0.31 0.145"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <!-- Narrower lower core sitting cleanly between the wheels (z=-0.02..+0.03, y=+-0.125) -->
+    <visual>
+      <origin xyz="-0.040 0 0.005" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.38 0.25 0.050"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <!-- Front camera base shelf seated on the front deck (x=0.145..0.265, z=0.000..0.076) -->
+    <visual>
+      <origin xyz="0.205 0 0.038" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.120 0.22 0.076"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <!-- Rear camera cradle neck joining core/upper deck straight into the back of cam_1 -->
+    <visual>
+      <origin xyz="0.1925 0 0.098" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.045 0.14 0.056"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.001"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </link>
+  <joint name="${prefix}chassis_inner_core_joint" type="fixed">
+    <parent link="${prefix}base_link"/>
+    <child link="${prefix}chassis_inner_core_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <gazebo reference="${prefix}chassis_inner_core_link">
+    <visual>
+      <material>
+        <ambient>0.34 0.37 0.41 1</ambient>
+        <diffuse>0.52 0.55 0.60 1</diffuse>
+        <specular>0.75 0.78 0.82 1</specular>
+      </material>
+    </visual>
+  </gazebo>
+
+  <joint name="${prefix}base_joint" type="fixed">
+    <parent link="${prefix}base_footprint"/>
+    <child link="${prefix}base_link"/>
+    <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+  </joint>
+</xacro:macro>
+</robot>
