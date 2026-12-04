@@ -7,11 +7,15 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
+find_package(geometry_msgs REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
+  "action/DeliverItem.action"
   "action/TimedRotation.action"
+  "srv/SetChamberLid.srv"
   "srv/SetCleaningState.srv"
+  DEPENDENCIES geometry_msgs
 )
 
 if(BUILD_TESTING)

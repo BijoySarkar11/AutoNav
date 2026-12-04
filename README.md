@@ -5,14 +5,16 @@
 
 **Author:** Bijoy Sarkar
 
-Autonomous indoor LiDAR navigation, SLAM, and omnidirectional control stack for a mecanum-wheel rover built on **ROS 2 Jazzy** and **Gazebo Sim**.
+Autonomous indoor LiDAR navigation, SLAM, and room-to-room cargo delivery stack for a mecanum-wheel rover built on **ROS 2 Jazzy** and **Gazebo Sim**.
 
 ---
 
 ## What This Project Does
 
-AutoNav simulates and navigates a 4-wheel mecanum rover equipped with a 2D LiDAR, IMU, and RGB-D camera across indoor environments:
+AutoNav simulates and operates an autonomous indoor delivery rover equipped with a motorized cargo chamber, 2D LiDAR, IMU, and RGB-D camera:
 
+- **Cargo Delivery Chamber (`autonav_description`)**: Enclosed top cargo compartment (`cargo_chamber_link`) with a motorized hinged lid (`chamber_lid_joint` controlled by `chamber_lid_controller`) and an elevated LiDAR sensor arch for unobstructed 360° scanning.
+- **Autonomous LiDAR Delivery System (`autonav_navigation`, `autonav_msgs`)**: General-purpose delivery workflow (`/deliver_item` action + `/chamber/set_lid` service in `delivery_manager.py`) using live LiDAR SLAM and Nav2 dynamic path planning (no predefined paths): opens the cargo lid for loading, waits and closes it, navigates autonomously to the target coordinates, and opens/waits/closes again upon arrival.
 - **Omnidirectional Drive Control (`mecanum_drive_controller`)**: Custom `ros2_control` plugin implementing mecanum wheel kinematics, velocity/acceleration limiting, and wheel odometry.
 - **Robot Description (`autonav_description`)**: Modular Xacro/URDF model of the rover (`autonav_rover`), mecanum wheels, RPLIDAR S2, IMU, and RealSense D435 RGB-D camera.
 - **Gazebo Simulation (`autonav_gazebo`)**: Gazebo Sim integration with `ros_gz_bridge` and `ros_gz_image`, including `house.world`, `cafe.world`, `empty.world`, and `pick_and_place_demo.world`.
@@ -56,14 +58,25 @@ ros2 launch autonav_bringup autonav_navigation.launch.py \
   slam:=True
 ```
 
-### 3. Send Navigation Goals
-In a new terminal after the simulation and Nav2 stack have initialized:
+### 3. Run Autonomous Delivery (Live LiDAR Navigation)
+Launch simulation in **Live LiDAR SLAM mode** (`./autonav_bringup/scripts/autonav_navigation.sh`) so Nav2 plans paths dynamically from live LiDAR scans with no predefined path.
+
+In a new terminal after initialization (~25 seconds):
 ```bash
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
+ros2 run autonav_navigation delivery_cli.py
+```
+From the Delivery Console you can:
+1. **Load here & deliver** (or **Pickup & deliver**) to any `(x, y)` coordinates or room preset — the rover opens its cargo lid, waits, closes the lid, navigates autonomously via LiDAR to the destination, and opens/waits/closes again.
+2. Manually open/close the cargo chamber lid (`/chamber/set_lid`).
+3. Launch the live rover camera feed (`rqt_image_view`).
+
+You can also send standalone point-to-point navigation goals with:
+```bash
 ros2 run autonav_navigation test_nav_to_pose.py
 ```
-Select a preset room position (`1`–`5` for `house.world`) to send goals to `/goal_pose/goal` and view the live `/cam_1/color/image_raw` feed, or send goals directly from RViz2.
+or directly from RViz2.
 
 ### 4. Other Launch Modes
 - **Gazebo simulation + controllers only (without Nav2):**

@@ -13,6 +13,7 @@ Publishing Topics:
 :date: December 5, 2024
 """
 
+import math
 import subprocess
 import rclpy
 from rclpy.node import Node
@@ -48,13 +49,13 @@ class GoalPublisher(Node):
         # Initialize the PoseStamped message generator
         self.pose_generator = PoseStampedGenerator('pose_generator')
 
-        # Dictionary storing the x,y coordinates for each room in house.world
+        # Dictionary storing close-approach x,y,yaw coordinates for each room in house.world
         self.locations = {
-            '1': {'x': -4.00, 'y': 0.00, 'label': 'West Hallway'},
-            '2': {'x': 3.00, 'y': 1.00, 'label': 'East Dining Area'},
-            '3': {'x': 4.00, 'y': -2.00, 'label': 'South-East Kitchen'},
-            '4': {'x': -3.00, 'y': -3.00, 'label': 'South-West Room'},
-            '5': {'x': 0.00, 'y': 0.00, 'label': 'Living Room Center'}
+            '1': {'x': -6.20, 'y': 0.40, 'yaw': 1.57, 'label': 'Bedroom Bedside'},
+            '2': {'x': 5.20, 'y': 0.85, 'yaw': 0.00, 'label': 'East Dining Table'},
+            '3': {'x': 8.00, 'y': -3.10, 'yaw': 0.00, 'label': 'South-East Kitchen Counter'},
+            '4': {'x': -4.50, 'y': -2.20, 'yaw': -1.57, 'label': 'South-West Room'},
+            '5': {'x': 1.50, 'y': -0.75, 'yaw': -1.57, 'label': 'Living Room Coffee Table'},
         }
 
     def publish_goal(self, pos_number):
@@ -70,17 +71,17 @@ class GoalPublisher(Node):
         # Get the coordinates for the selected position
         x = self.locations[pos_number]['x']
         y = self.locations[pos_number]['y']
+        yaw = self.locations[pos_number]['yaw']
 
         # Create the PoseStamped message using the generator
-        # Using default orientation (facing forward) and z=0.0
         pose_msg = self.pose_generator.create_pose_stamped(
             x=x,
             y=y,
             z=0.0,
             qx=0.0,
             qy=0.0,
-            qz=0.0,
-            qw=1.0,
+            qz=math.sin(yaw / 2.0),
+            qw=math.cos(yaw / 2.0),
             frame_id='map'
         )
 

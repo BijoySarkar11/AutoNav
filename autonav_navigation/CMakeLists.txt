@@ -8,6 +8,7 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_python REQUIRED)
+find_package(autonav_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(navigation2 REQUIRED)
 find_package(nav2_bringup REQUIRED)
@@ -39,6 +40,8 @@ ament_python_install_package(${PROJECT_NAME})
 # Install Python executables
 install(PROGRAMS
   scripts/assisted_teleoperation.py
+  scripts/delivery_cli.py
+  scripts/delivery_manager.py
   scripts/nav_to_pose.py
   scripts/test_nav_to_pose.py
   DESTINATION lib/${PROJECT_NAME}

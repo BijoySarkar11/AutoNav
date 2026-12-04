@@ -1,0 +1,15 @@
+# Goal: autonomous delivery mission
+bool skip_pickup_nav
+string pickup_room
+geometry_msgs/PoseStamped pickup_pose
+string dropoff_room
+geometry_msgs/PoseStamped dropoff_pose
+string item_name
+---
+# Result
+bool success
+string message
+---
+# Feedback
+string state
+float32 distance_remaining

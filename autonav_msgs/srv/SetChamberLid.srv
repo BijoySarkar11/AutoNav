@@ -1,0 +1,5 @@
+# Request: open (true) or close (false) the cargo chamber lid
+bool open
+---
+bool success
+string message

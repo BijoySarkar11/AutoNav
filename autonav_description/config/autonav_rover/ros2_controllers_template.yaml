@@ -11,6 +11,9 @@ controller_manager:
    mecanum_drive_controller:
      type: mecanum_drive_controller/MecanumDriveController
 
+   chamber_lid_controller:
+     type: joint_trajectory_controller/JointTrajectoryController
+
 # Parameters for the mecanum drive controller
 mecanum_drive_controller:
  ros__parameters:
@@ -75,4 +78,14 @@ mecanum_drive_controller:
    angular.z.min_acceleration: 0.0
    angular.z.max_jerk: 0.0
    angular.z.min_jerk: 0.0
+
+chamber_lid_controller:
+ ros__parameters:
+   joints:
+     - ${prefix}chamber_lid_joint
+   command_interfaces:
+     - position
+   state_interfaces:
+     - position
+     - velocity
 

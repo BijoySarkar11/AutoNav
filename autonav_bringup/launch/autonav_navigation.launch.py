@@ -323,6 +323,18 @@ def generate_launch_description():
         }]
     )
 
+    # Start the delivery manager node for room-to-room cargo delivery
+    start_delivery_manager_cmd = Node(
+        package='autonav_navigation',
+        executable='delivery_manager.py',
+        output='screen',
+        parameters=[{
+            'use_sim_time': use_sim_time,
+            'slam': ParameterValue(slam, value_type=bool),
+            'robot_name': robot_name,
+        }]
+    )
+
     # Launch the ROS 2 Navigation Stack
     start_ros2_navigation_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([PathJoinSubstitution([nav2_launch_dir, 'bringup_launch.py'])]
@@ -390,6 +402,7 @@ def generate_launch_description():
     ld.add_action(start_ekf_cmd)
     ld.add_action(start_gazebo_cmd)
     ld.add_action(start_nav_to_pose_cmd)
+    ld.add_action(start_delivery_manager_cmd)
     ld.add_action(start_ros2_navigation_cmd)
 
     return ld

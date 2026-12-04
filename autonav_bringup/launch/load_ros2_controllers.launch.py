@@ -27,6 +27,13 @@ def generate_launch_description():
     Returns:
         LaunchDescription: Launch description containing sequenced controller starts
     """
+    # Start chamber lid controller
+    start_chamber_lid_controller_cmd = ExecuteProcess(
+        cmd=['ros2', 'control', 'load_controller', '--set-state', 'active',
+             'chamber_lid_controller'],
+        output='screen'
+    )
+
     # Start mecanum drive controller
     start_mecanum_drive_controller_cmd = ExecuteProcess(
         cmd=['ros2', 'control', 'load_controller', '--set-state', 'active',
@@ -53,11 +60,17 @@ def generate_launch_description():
             target_action=start_joint_state_broadcaster_cmd,
             on_exit=[start_mecanum_drive_controller_cmd]))
 
+    load_chamber_lid_controller_cmd = RegisterEventHandler(
+        event_handler=OnProcessExit(
+            target_action=start_mecanum_drive_controller_cmd,
+            on_exit=[start_chamber_lid_controller_cmd]))
+
     # Create and populate the launch description
     ld = LaunchDescription()
 
     # Add the actions to the launch description in sequence
     ld.add_action(delayed_start)
     ld.add_action(load_joint_state_broadcaster_cmd)
+    ld.add_action(load_chamber_lid_controller_cmd)
 
     return ld
